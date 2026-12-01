@@ -99,6 +99,7 @@ public class ShopController {
     ) {
         // 根据类型分页查询
         Page<Shop> page = shopService.query()
+                .eq("status", 1)
                 .like(StrUtil.isNotBlank(name), "name", name)
                 .page(new Page<>(current, SystemConstants.MAX_PAGE_SIZE));
         // 返回数据
