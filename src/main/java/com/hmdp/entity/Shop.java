@@ -94,6 +94,11 @@ public class Shop implements Serializable {
     private String openHours;
 
     /**
+     * 营业状态：1营业中，0休息中
+     */
+    private Integer status;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;
