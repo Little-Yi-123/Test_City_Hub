@@ -302,7 +302,9 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //5.根据id查询shop
         String idStr = StrUtil.join(",", ids);
         List<Shop> shops = query()
-                .in("id", ids).last("order by field(id," + idStr + ")").list();
+                .in("id", ids)
+                .eq("status",1)
+                .last("order by field(id," + idStr + ")").list();
         for (Shop shop : shops) {
             shop.setDistance(distanceMap.get(shop.getId().toString()).getValue());
         }
