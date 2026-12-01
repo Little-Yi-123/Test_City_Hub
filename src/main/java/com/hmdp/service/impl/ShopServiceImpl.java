@@ -81,6 +81,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
             return Result.fail("店铺不存在！");
         }
+
         return Result.ok(shop);
 
     }
@@ -261,6 +262,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
             //不需要坐标查询，该数据库查询
             Page<Shop> page = query()
                     .eq("type_id", typeId)
+                    .eq("status", 1)
                     .page(new Page<>(current, SystemConstants.DEFAULT_PAGE_SIZE));
             return Result.ok(page.getRecords());
         }
