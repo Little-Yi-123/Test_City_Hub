@@ -243,7 +243,17 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         if(id==null){
             return Result.fail("店铺id不能为空");
         }
-        //1.先修改数据库
+        //1.先查询数据库信息，检查状态是否合法，判断要修改的店铺是否存在
+
+        Integer status = shop.getStatus();
+        if(status != null && status != 0 && status != 1){
+            return Result.fail("营业状态非法");
+        }
+
+        if(getById(id) == null){
+            return Result.fail("店铺不存在");
+        }
+
         updateById(shop);
         //2.删除缓存，删除失败时通过 RocketMQ 补偿重试
         try {
