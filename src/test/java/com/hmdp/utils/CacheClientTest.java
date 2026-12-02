@@ -91,4 +91,32 @@ class CacheClientTest {
         assertEquals(Integer.valueOf(1), result.getStatus());
         verify(values).set(eq("cache:shop:1"), anyString());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void missingDatabaseCachesEmptyValue() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> values = mock(ValueOperations.class);
+
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get("cache:shop:999999")).thenReturn(null);
+
+        Shop result = new CacheClient(redis).queryWithLogicalExpire(
+                "cache:shop:",
+                999999L,
+                Shop.class,
+                id -> null,
+                30L,
+                TimeUnit.MINUTES
+        );
+
+        assertNull(result);
+        verify(values).set(
+                eq("cache:shop:999999"),
+                eq(""),
+                eq(RedisConstants.CACHE_NULL_TTL),
+                eq(TimeUnit.MINUTES)
+        );
+    }
+
 }
