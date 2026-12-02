@@ -86,7 +86,20 @@ public class CacheClient {
         String key=keyPrefix+id;
         //1.尝试从Redis查询商铺缓存
         String json = stringRedisTemplate.opsForValue().get(key);
+
         //2.判断缓存是否存在
+        if(json == null){
+            R value =  dbFallback.apply(id);
+            //从数据库中获取值
+            if(value == null){ //如果数据库中也没有该值，缓存空值，防止穿透
+                stringRedisTemplate.opsForValue().set(key,"",RedisConstants.CACHE_NULL_TTL,TimeUnit.MINUTES);
+                return null;
+            }
+            setWithLogicalExpire(key,value,time,unit);
+            return value;
+            //如果数据库中有值，则写入缓存，返回值
+        }
+
         if(StrUtil.isBlank(json)) { //判断字符串既不为null，也不是空字符串(""),且也不是空白字符
             //3.不存在，返回商铺信息
             return null;
