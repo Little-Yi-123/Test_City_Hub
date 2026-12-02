@@ -119,4 +119,34 @@ class CacheClientTest {
         );
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void emptyValueMarkerSkipsDatabase() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> values = mock(ValueOperations.class);
+
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get("cache:shop:999999")).thenReturn("");
+
+        Shop result = new CacheClient(redis).queryWithLogicalExpire(
+                "cache:shop:",
+                999999L,
+                Shop.class,
+                id -> {
+                    fail("存在空值缓存时不能查询数据库");
+                    return null;
+                },
+                30L,
+                TimeUnit.MINUTES
+        );
+
+        assertNull(result);
+        verify(values, never()).set(
+                anyString(),
+                anyString(),
+                anyLong(),
+                any(TimeUnit.class)
+        );
+    }
+
 }
