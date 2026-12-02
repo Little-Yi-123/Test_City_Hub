@@ -35,13 +35,19 @@ public class ShopStatusControllerTest {
 
     private Long testShopId;
 
+    private static final String TEST_CLOSED_SHOP_NAME = "Mentor-Status-Closed-Test";
+    // 测试名称
+    private Long closedShopId;
+    // 休息中商铺Id
+
     //模拟真实请求的访问链路
 
     @BeforeEach //在每次调用方法之前先调用这个
     void setUp() {
-        shopService.remove( //移除上次可能没删干净的shop
-                new QueryWrapper<Shop>().eq("name", TEST_SHOP_NAME)
-        );
+        shopService.remove(
+                new QueryWrapper<Shop>()
+                        .in("name", TEST_SHOP_NAME, TEST_CLOSED_SHOP_NAME)
+        );// 先清理两种测试名称（一开始的商铺和新增的已休息商铺）
 
         Shop shop = new Shop()
                 .setName(TEST_SHOP_NAME)
@@ -61,6 +67,25 @@ public class ShopStatusControllerTest {
         shopService.save(shop);
         testShopId = shop.getId();
         //创建新shop，保存到数据库中，获取id
+
+        Shop closedShop = new Shop()
+                .setName(TEST_CLOSED_SHOP_NAME)
+                .setTypeId(99999L)
+                .setImages("test-image")
+                .setArea("测试商圈")
+                .setAddress("休息测试地址")
+                .setX(120.16)
+                .setY(30.32)
+                .setAvgPrice(50L)
+                .setSold(0)
+                .setComments(0)
+                .setScore(40)
+                .setOpenHours("10:00-22:00")
+                .setStatus(0);
+
+        shopService.save(closedShop);
+        closedShopId = closedShop.getId();
+        // 创建休息中商铺，验证类型列表中只返回营业中商铺
     }
 
     @AfterEach //在每次执行完方法之后就调用这个方法
@@ -72,6 +97,13 @@ public class ShopStatusControllerTest {
             );
         }
         // 如果id存在，就删除先前数据库里面加的shop信息，和缓存中的shop信息
+        if (closedShopId != null) {
+            shopService.removeById(closedShopId);
+            stringRedisTemplate.delete(
+                    RedisConstants.CACHE_SHOP_KEY + closedShopId
+            );
+        }
+        // closedShop同理
     }
 
     @Test
@@ -129,4 +161,18 @@ public class ShopStatusControllerTest {
 
         assertNull(shopService.getById(missingShopId));
     }
+
+    @Test
+    void typeListExcludesClosedShops() throws Exception {
+        mockMvc.perform(
+                        MockMvcRequestBuilders.get("/shop/of/type")
+                                .queryParam("typeId", "99999")
+                                .queryParam("current", "1")
+                )
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data[0].id").value(testShopId));
+    }
+    // 验证类型列表不会返回status=0的商铺
 }
