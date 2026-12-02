@@ -112,4 +112,21 @@ public class ShopStatusControllerTest {
         assertEquals(Integer.valueOf(0), saved.getStatus());
         assertFalse(stringRedisTemplate.hasKey(cacheKey));
     }
+
+    @Test
+    void rejectsMissingShop() throws Exception {
+        long missingShopId = Long.MAX_VALUE;
+        String body = "{\"id\":" + missingShopId + ",\"status\":1}";
+        // 请求修改一个不存在的商铺
+        mockMvc.perform(
+                        MockMvcRequestBuilders.put("/shop")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(body)
+                )
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(false))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errorMsg").value("店铺不存在"));
+
+        assertNull(shopService.getById(missingShopId));
+    }
 }
