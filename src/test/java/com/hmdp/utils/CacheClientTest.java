@@ -63,4 +63,32 @@ class CacheClientTest {
         verify(redis, never()).delete(anyString());
         verify(redis, never()).execute(any(RedisScript.class), anyList(), anyString());
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void missingCacheRebuildsFromDatabase() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> values = mock(ValueOperations.class);
+
+        when(redis.opsForValue()).thenReturn(values);
+        when(values.get("cache:shop:1")).thenReturn(null);
+
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setStatus(1);
+
+        Shop result = new CacheClient(redis).queryWithLogicalExpire(
+                "cache:shop:",
+                1L,
+                Shop.class,
+                id -> shop,
+                30L,
+                TimeUnit.MINUTES
+        );
+
+        assertNotNull(result);
+        assertEquals(Long.valueOf(1L), result.getId());
+        assertEquals(Integer.valueOf(1), result.getStatus());
+        verify(values).set(eq("cache:shop:1"), anyString());
+    }
 }
