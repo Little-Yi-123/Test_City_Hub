@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import javax.annotation.Resource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -89,5 +89,27 @@ public class ShopStatusControllerTest {
 
         Shop saved = shopService.getById(testShopId);
         assertEquals(Integer.valueOf(1), saved.getStatus());
+    }
+
+    @Test
+    void updatesStatusAndEvictsCache() throws Exception {
+        String cacheKey = RedisConstants.CACHE_SHOP_KEY + testShopId;
+
+        stringRedisTemplate.opsForValue().set(cacheKey, "stale-cache");
+        assertTrue(stringRedisTemplate.hasKey(cacheKey));
+
+        String body = "{\"id\":" + testShopId + ",\"status\":0}";
+        // 检查合法请求的返回结果是否正常
+        mockMvc.perform(
+                        MockMvcRequestBuilders.put("/shop")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(body)
+                )
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.success").value(true));
+
+        Shop saved = shopService.getById(testShopId);
+        assertEquals(Integer.valueOf(0), saved.getStatus());
+        assertFalse(stringRedisTemplate.hasKey(cacheKey));
     }
 }
