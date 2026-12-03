@@ -10,9 +10,11 @@ import com.hmdp.service.IShopService;
 import com.hmdp.service.IShopVisitService;
 import com.hmdp.utils.SystemConstants;
 import com.hmdp.utils.UserHolder;
+import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 
+@Service
 public class ShopVisitServiceImpl extends ServiceImpl<ShopVisitMapper, ShopVisit> implements IShopVisitService {
     @Resource
     private IShopService shopService;
