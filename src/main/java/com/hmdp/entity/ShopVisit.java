@@ -1,12 +1,13 @@
 package com.hmdp.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 @Data
 @Accessors(chain = true)
@@ -15,7 +16,7 @@ public class ShopVisit implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @TableId("id")
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     private Long userId;
@@ -24,7 +25,7 @@ public class ShopVisit implements Serializable {
 
     private Integer visitCount;
 
-    private LocalTime lastVisitTime;
+    private LocalDateTime lastVisitTime;
 
-    private LocalTime createTime;
+    private LocalDateTime createTime;
 }
