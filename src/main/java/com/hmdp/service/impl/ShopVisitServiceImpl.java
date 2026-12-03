@@ -28,7 +28,7 @@ public class ShopVisitServiceImpl extends ServiceImpl<ShopVisitMapper, ShopVisit
             return Result.fail("商铺不存在");
         }
         Long userId = UserHolder.getUser().getId();
-        baseMapper.upsert(shopId, userId);
+        baseMapper.upsert(userId, shopId);
         return Result.ok();
     }
 
